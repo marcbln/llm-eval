@@ -1,0 +1,25 @@
+name: "Template Task"
+type: backend
+description: "Template task - copy and customize"
+
+expected_files:
+  - src/main.py
+  - tests/test_main.py
+  - pyproject.toml
+
+validation:
+  install: "uv sync"
+  test: "uv run pytest"
+  typecheck: "uv run mypy src"
+  lint: "uv run ruff check src"
+  complexity: "uv run radon cc src -a -nc"
+
+server:
+  start: "uv run uvicorn src.main:app --port 8765"
+  warmup_seconds: 3
+  health_endpoint: "/health"
+
+smoke_tests:
+  - path: "/health"
+    method: GET
+    expect_status: 200

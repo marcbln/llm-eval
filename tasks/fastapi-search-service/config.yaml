@@ -1,0 +1,33 @@
+name: "FastAPI Search Service"
+type: backend
+description: "Build a FastAPI-based hybrid search service with Qdrant integration"
+
+expected_files:
+  - src/api/main.py
+  - src/api/routes/consumer.py
+  - src/api/routes/admin.py
+  - src/domain/models.py
+  - src/core/config.py
+  - tests/test_api.py
+  - pyproject.toml
+
+validation:
+  install: "uv sync"
+  test: "uv run pytest -v --tb=short"
+  typecheck: "uv run mypy src --ignore-missing-imports"
+  lint: "uv run ruff check src"
+  complexity: "uv run radon cc src -a -nc"
+
+server:
+  start: "uv run uvicorn src.api.main:create_app --factory --port 8765"
+  warmup_seconds: 3
+  health_endpoint: "/health"
+
+smoke_tests:
+  - path: "/health"
+    method: GET
+    expect_status: 200
+  - path: "/search/query"
+    method: POST
+    body: '{"term": "test", "limit": 10}'
+    expect_status: 200
